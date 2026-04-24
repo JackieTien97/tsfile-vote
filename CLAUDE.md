@@ -9,11 +9,12 @@ Apache TsFile Release Vote Checker — a single-file Python CLI tool that automa
 ## Running the Tool
 
 ```bash
-python check_tsfile_release.py <version> <rc>
+python check_tsfile_release.py <version> <rc> [--with-cpp] [--with-python]
 # Example: python check_tsfile_release.py 2.3.0 rc1
+# With C++ and Python: python check_tsfile_release.py 2.3.0 rc1 --with-cpp --with-python
 ```
 
-No pip dependencies — uses only Python 3.10+ standard library. Requires external tools: JDK 17+, Maven 3.6+, GPG, SVN, unzip, shasum.
+No pip dependencies — uses only Python 3.10+ standard library. Requires external tools: JDK 17+, Maven 3.6+, GPG, SVN, unzip, shasum. C++/Python builds additionally require cmake and g++.
 
 ## Architecture
 
@@ -23,7 +24,7 @@ The entire tool is a single `ReleaseChecker` class in `check_tsfile_release.py` 
 - **Phase 1**: SVN checkout of RC artifacts from ASF dist
 - **Phase 2**: GPG signature + SHA512 checksum verification (auto-syncs KEYS)
 - **Phase 3**: Source inspection (LICENSE/NOTICE, SNAPSHOT deps, version consistency, binary files, RAT headers)
-- **Phase 4**: `mvn clean install -DskipTests` build
+- **Phase 4**: `mvn clean install -DskipTests -P with-java[,with-cpp,with-python]` build (Java by default; `--with-cpp` and `--with-python` flags add the respective profiles)
 - **Phase 5**: Generates `+1` or `-1` vote email based on pass/fail results
 
 Key design: `ok()` and `fail()` methods accumulate results into `pass_items`/`fail_items` lists, which Phase 5 uses to generate the vote email. The GPG key management (`ensure_keys_up_to_date`) does diff-based import — only imports keys missing from the local keyring.

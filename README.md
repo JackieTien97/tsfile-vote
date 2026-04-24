@@ -12,7 +12,7 @@
 | **Phase 1** | 从 ASF dist 仓库下载 RC 产物，校验文件完整性 |
 | **Phase 2** | 自动同步 KEYS 并导入新公钥，验证 GPG 签名和 SHA512 校验和 |
 | **Phase 3** | 检查 LICENSE / NOTICE、SNAPSHOT 依赖、版本号一致性、二进制文件、RAT 许可证头 |
-| **Phase 4** | `mvn clean install -DskipTests` 编译源码 |
+| **Phase 4** | `mvn clean install -DskipTests -P with-java[,with-cpp,with-python]` 编译源码 |
 | **Phase 5** | 根据检查结果生成 `+1` 或 `-1` 投票邮件 |
 
 ## 前置依赖
@@ -28,14 +28,26 @@
 ## 使用方式
 
 ```bash
-python check_tsfile_release.py <version> <rc>
+python check_tsfile_release.py <version> <rc> [--with-cpp] [--with-python]
 ```
 
 **示例：**
 
 ```bash
+# 仅构建 Java（默认）
 python check_tsfile_release.py 2.3.0 rc1
+
+# 同时构建 C++
+python check_tsfile_release.py 2.3.0 rc1 --with-cpp
+
+# 同时构建 Python
+python check_tsfile_release.py 2.3.0 rc1 --with-python
+
+# 构建全部
+python check_tsfile_release.py 2.3.0 rc1 --with-cpp --with-python
 ```
+
+> `--with-cpp` 和 `--with-python` 需要额外安装 `cmake` 和 `g++`。
 
 脚本会在当前目录下创建 `tsfile-release-check-2.3.0-rc1/` 工作目录，所有下载和构建产物都在其中。
 

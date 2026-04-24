@@ -29,9 +29,11 @@ KEYS_FALLBACK_URL = "https://downloads.apache.org/tsfile/KEYS"
 
 
 class ReleaseChecker:
-    def __init__(self, version: str, rc: str):
+    def __init__(self, version: str, rc: str, with_cpp: bool = False, with_python: bool = False):
         self.version = version
         self.rc = rc
+        self.with_cpp = with_cpp
+        self.with_python = with_python
         self.dist_url = f"https://dist.apache.org/repos/dist/dev/tsfile/{version}/{rc}"
         self.work_dir = Path.cwd() / f"tsfile-release-check-{version}-{rc}"
         self.source_pkg = f"apache-tsfile-{version}-source-release.zip"
@@ -359,14 +361,21 @@ class ReleaseChecker:
     def build_source(self, source_dir: Path):
         self.phase("Phase 4/5: Building from source")
 
-        print("  Running: mvn clean install -DskipTests -q")
+        profiles = ["with-java"]
+        if self.with_cpp:
+            profiles.append("with-cpp")
+        if self.with_python:
+            profiles.append("with-python")
+        profile_str = ",".join(profiles)
+
+        print(f"  Running: mvn clean install -DskipTests -P {profile_str} -q")
         print("  This may take several minutes...")
         build_log = self.work_dir / "build.log"
 
         start = time.time()
         with open(build_log, "w") as log_f:
             result = subprocess.run(
-                ["mvn", "clean", "install", "-DskipTests", "-q"],
+                ["mvn", "clean", "install", "-DskipTests", "-P", profile_str, "-q"],
                 cwd=source_dir, stdout=log_f, stderr=subprocess.STDOUT,
             )
         elapsed = int(time.time() - start)
@@ -461,9 +470,11 @@ def main():
     )
     parser.add_argument("version", help="Release version (e.g. 2.3.0)")
     parser.add_argument("rc", help="Release candidate (e.g. rc1)")
+    parser.add_argument("--with-cpp", action="store_true", help="Also build C++ library (requires cmake, g++)")
+    parser.add_argument("--with-python", action="store_true", help="Also build Python library (requires cmake, g++)")
     args = parser.parse_args()
 
-    checker = ReleaseChecker(args.version, args.rc)
+    checker = ReleaseChecker(args.version, args.rc, with_cpp=args.with_cpp, with_python=args.with_python)
     checker.run_all()
 
 

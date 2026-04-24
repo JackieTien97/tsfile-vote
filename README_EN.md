@@ -14,7 +14,7 @@ The script executes 6 phases in sequence:
 | **Phase 1** | Download RC artifacts from ASF dist repository, verify file completeness |
 | **Phase 2** | Auto-sync KEYS and import new public keys, verify GPG signatures and SHA512 checksums |
 | **Phase 3** | Check LICENSE/NOTICE, SNAPSHOT dependencies, version consistency, binary files, RAT license headers |
-| **Phase 4** | Build from source with `mvn clean install -DskipTests` |
+| **Phase 4** | Build from source with `mvn clean install -DskipTests -P with-java[,with-cpp,with-python]` |
 | **Phase 5** | Generate `+1` or `-1` vote email based on check results |
 
 ## Prerequisites
@@ -30,14 +30,26 @@ The script executes 6 phases in sequence:
 ## Usage
 
 ```bash
-python check_tsfile_release.py <version> <rc>
+python check_tsfile_release.py <version> <rc> [--with-cpp] [--with-python]
 ```
 
-**Example:**
+**Examples:**
 
 ```bash
+# Java only (default)
 python check_tsfile_release.py 2.3.0 rc1
+
+# Include C++ build
+python check_tsfile_release.py 2.3.0 rc1 --with-cpp
+
+# Include Python build
+python check_tsfile_release.py 2.3.0 rc1 --with-python
+
+# Build everything
+python check_tsfile_release.py 2.3.0 rc1 --with-cpp --with-python
 ```
+
+> `--with-cpp` and `--with-python` require `cmake` and `g++` to be installed.
 
 The script creates a `tsfile-release-check-2.3.0-rc1/` working directory in the current folder. All downloads and build artifacts are stored there.
 
