@@ -12,7 +12,7 @@
 | **Phase 1** | 从 ASF dist 仓库下载 RC 产物，校验文件完整性 |
 | **Phase 2** | 自动同步 KEYS 并导入新公钥，验证 GPG 签名和 SHA512 校验和 |
 | **Phase 3** | 检查 LICENSE / NOTICE、SNAPSHOT 依赖、版本号一致性、二进制文件、RAT 许可证头 |
-| **Phase 4** | `mvn clean install -DskipTests -P with-java[,with-cpp,with-python]` 编译源码 |
+| **Phase 4** | `mvn clean install -DskipTests -P with-java[,with-cpp,with-python] -Dscan=false` 编译源码 |
 | **Phase 5** | 根据检查结果生成 `+1` 或 `-1` 投票邮件 |
 
 ## 前置依赖
@@ -108,6 +108,7 @@ Test environment:
 ```
 tsfile-vote/
 ├── check_tsfile_release.py          # 检查脚本
+├── test_check_tsfile_release.py     # 单元测试（python3 -m unittest -v）
 ├── README.md                        # 中文文档
 ├── README_EN.md                     # 英文文档
 └── tsfile-release-check-2.3.0-rc1/  # 工作目录（运行后生成）

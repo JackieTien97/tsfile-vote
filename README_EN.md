@@ -14,7 +14,7 @@ The script executes 6 phases in sequence:
 | **Phase 1** | Download RC artifacts from ASF dist repository, verify file completeness |
 | **Phase 2** | Auto-sync KEYS and import new public keys, verify GPG signatures and SHA512 checksums |
 | **Phase 3** | Check LICENSE/NOTICE, SNAPSHOT dependencies, version consistency, binary files, RAT license headers |
-| **Phase 4** | Build from source with `mvn clean install -DskipTests -P with-java[,with-cpp,with-python]` |
+| **Phase 4** | Build from source with `mvn clean install -DskipTests -P with-java[,with-cpp,with-python] -Dscan=false` |
 | **Phase 5** | Generate `+1` or `-1` vote email based on check results |
 
 ## Prerequisites
@@ -110,6 +110,7 @@ Copy the email content and send to `dev@tsfile.apache.org`.
 ```
 tsfile-vote/
 ├── check_tsfile_release.py          # Main checker script
+├── test_check_tsfile_release.py     # Unit tests (python3 -m unittest -v)
 ├── README.md                        # Chinese documentation
 ├── README_EN.md                     # English documentation
 └── tsfile-release-check-2.3.0-rc1/  # Working directory (generated at runtime)

@@ -27,6 +27,13 @@ NC = "\033[0m"
 KEYS_URL = "https://dist.apache.org/repos/dist/dev/tsfile/KEYS"
 KEYS_FALLBACK_URL = "https://downloads.apache.org/tsfile/KEYS"
 
+# RC source trees load the Develocity Maven extension via .mvn/extensions.xml. Unless
+# publishing is disabled, the extension ends every Maven run with a Terms of Use
+# prompt: it is written to stdout (glued to the output of `help:evaluate`) and, on a
+# terminal, it blocks until answered.
+MVN_NO_BUILD_SCAN = "-Dscan=false"
+BUILD_SCAN_PROMPT = "Publishing a Build Scan"
+
 
 class ReleaseChecker:
     def __init__(self, version: str, rc: str, with_cpp: bool = False, with_python: bool = False):
@@ -318,10 +325,12 @@ class ReleaseChecker:
         # Version consistency
         print("  Checking version consistency...")
         r = self.run(
-            ["mvn", "help:evaluate", "-Dexpression=project.version", "-q", "-DforceStdout"],
+            ["mvn", "help:evaluate", "-Dexpression=project.version", "-q", "-DforceStdout", MVN_NO_BUILD_SCAN],
             cwd=source_dir,
         )
-        pom_version = r.stdout.strip() if r.returncode == 0 else "UNKNOWN"
+        pom_version = (
+            r.stdout.split(BUILD_SCAN_PROMPT)[0].strip() if r.returncode == 0 else "UNKNOWN"
+        )
         if pom_version == self.version:
             self.ok(f"POM version matches release version ({self.version})")
         else:
@@ -342,7 +351,7 @@ class ReleaseChecker:
 
         # RAT check
         print("  Running Apache RAT check (license headers)...")
-        r = self.run(["mvn", "apache-rat:check", "-q"], cwd=source_dir)
+        r = self.run(["mvn", "apache-rat:check", "-q", MVN_NO_BUILD_SCAN], cwd=source_dir)
         rat_output = r.stdout + r.stderr
         if r.returncode == 0 and "BUILD FAILURE" not in rat_output:
             self.ok("Apache RAT check passed (all files have license headers)")
@@ -368,14 +377,14 @@ class ReleaseChecker:
             profiles.append("with-python")
         profile_str = ",".join(profiles)
 
-        print(f"  Running: mvn clean install -DskipTests -P {profile_str} -q")
+        print(f"  Running: mvn clean install -DskipTests -P {profile_str} -q {MVN_NO_BUILD_SCAN}")
         print("  This may take several minutes...")
         build_log = self.work_dir / "build.log"
 
         start = time.time()
         with open(build_log, "w") as log_f:
             result = subprocess.run(
-                ["mvn", "clean", "install", "-DskipTests", "-P", profile_str, "-q"],
+                ["mvn", "clean", "install", "-DskipTests", "-P", profile_str, "-q", MVN_NO_BUILD_SCAN],
                 cwd=source_dir, stdout=log_f, stderr=subprocess.STDOUT,
             )
         elapsed = int(time.time() - start)
